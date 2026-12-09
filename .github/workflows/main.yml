@@ -1,0 +1,346 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Transformasi & Translasi Fungsi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-b::-webkit-slider-thumb {
+      background: #059669;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+    }
+    /* Floating & Pulse Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
+      transform: translateY(-2px);
+    }
+    .card-adventure {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md animate-float">
+          <!-- Drone / Compass SVG Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+            Gim Edukasi Matematika • Kelas XI
+          </span>
+          <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+            Petualangan Transformasi & Translasi Fungsi
+          </h1>
+        </div>
+      </div>
+
+      <!-- Progress XP Badge -->
+      <div class="flex items-center gap-3 bg-slate-100 px-3.5 py-2 rounded-2xl border border-slate-200">
+        <div class="text-right">
+          <div class="text-[11px] font-semibold text-slate-500">Poin Petualang</div>
+          <div class="text-sm font-extrabold text-amber-600" id="xp-display">0 / 100 XP</div>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg">
+          ★
+        </div>
+      </div>
+    </div>
+
+    <!-- Step Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 pt-1 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Tahapan Petualangan">
+        <button onclick="switchTab(0)" id="tab-btn-0" class="tab-btn-active flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+          <span>Tujuan & Peta Misi</span>
+        </button>
+        <button onclick="switchTab(1)" id="tab-btn-1" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs">2</span>
+          <span>Simulasi Animasi Bergerak</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">3</span>
+          <span>Tantangan & Contoh Soal</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs">4</span>
+          <span>Refleksi & Sertifikat</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== TAB 0: TUJUAN PEMBELAJARAN ==================== -->
+    <section id="tab-panel-0" class="space-y-6">
+      <!-- Hero Story Banner -->
+      <div class="card-adventure rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide">
+            <span>MISI NAVIGASI KOORDINAT</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+            Selamat Datang, Kapten Navigator! 🚀
+          </h2>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+            Dalam petualangan kali ini, kamu bertugas memandu <strong>Drone Penjelajah</strong> melintasi lembah koordinat Kartesius. Angin lintang dan perubahan ketinggian akan menggeser (<strong>translasi</strong>) maupun memantulkan (<strong>refleksi</strong>) jalur terbang fungsi kita. Mari kuasai rumusnya sebelum memulai simulasi!
+          </p>
+          <div class="pt-2">
+            <button onclick="switchTab(1); addXP(20, 'Membaca Misi Awal')" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-2xl shadow-lg transition transform hover:scale-105 cursor-pointer text-sm">
+              <span>Mulai Eksplorasi Animasi</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative SVG Circles -->
+        <div class="hidden md:block absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-white/10"></div>
+        <div class="hidden md:block absolute right-16 top-6 w-24 h-24 rounded-full bg-amber-300/20"></div>
+      </div>
+
+      <!-- 3 Learning Objectives Cards -->
+      <div>
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm">🎯</span>
+          <span>Tujuan Pembelajaran</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Card 1 -->
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-blue-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              01
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Konsep Transformasi Fungsi</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Memahami bagaimana perubahan parameter pada persamaan fungsi <span class="font-mono-math font-bold text-blue-700">y = f(x)</span> mengubah posisi atau orientasi grafik pada bidang Kartesius tanpa mengubah bentuk dasarnya.
+            </p>
+          </div>
+          <!-- Card 2 -->
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-emerald-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              02
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Translasi Horizontal & Vertikal</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Menentukan persamaan bayangan fungsi hasil pergeseran vektor <span class="font-mono-math font-bold text-emerald-700">T = (a, b)</span> menjadi <span class="font-mono-math font-bold text-emerald-700">y = f(x - a) + b</span> melalui simulasi animasi bergerak.
+            </p>
+          </div>
+          <!-- Card 3 -->
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-purple-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              03
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Perbandingan Refleksi & Aplikasi</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Membedakan sifat pergeseran (translasi) dengan pencerminan (refleksi) terhadap sumbu koordinat serta menyelesaikan tantangan kontekstual.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Concept Summary Box -->
+      <div class="card-adventure rounded-3xl p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm">📘</span>
+          <span>Peta Konsep Cepat (Bekal Petualangan)</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-blue-900">1. Translasi Fungsi (Pergeseran)</span>
+              <span class="font-mono-math text-xs font-bold bg-blue-600 text-white px-2.5 py-1 rounded-lg">y = f(x - a) + b</span>
+            </div>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Geser Kanan (<span class="font-mono-math">a &gt; 0</span>):</strong> substitusi <span class="font-mono-math text-blue-700">x</span> dengan <span class="font-mono-math text-blue-700">(x - a)</span>.</li>
+              <li><strong>Geser Kiri (<span class="font-mono-math">a &lt; 0</span>):</strong> substitusi <span class="font-mono-math text-blue-700">x</span> dengan <span class="font-mono-math text-blue-700">(x + |a|)</span>.</li>
+              <li><strong>Geser Atas (<span class="font-mono-math">b &gt; 0</span>):</strong> tambahkan <span class="font-mono-math text-emerald-700">+ b</span> di luar fungsi.</li>
+              <li><strong>Geser Bawah (<span class="font-mono-math">b &lt; 0</span>):</strong> kurangkan <span class="font-mono-math text-emerald-700">- |b|</span> di luar fungsi.</li>
+            </ul>
+          </div>
+
+          <div class="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-purple-900">2. Perbandingan: Refleksi (Pencerminan)</span>
+              <span class="font-mono-math text-xs font-bold bg-purple-600 text-white px-2.5 py-1 rounded-lg">Cermin Sumbu</span>
+            </div>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Refleksi Sumbu-X:</strong> <span class="font-mono-math text-purple-700">y = -f(x)</span> (kurva terbalik atas-bawah).</li>
+              <li><strong>Refleksi Sumbu-Y:</strong> <span class="font-mono-math text-purple-700">y = f(-x)</span> (kurva terbalik kiri-kanan).</li>
+              <li><strong>Bedanya:</strong> Translasi <em>menggeser</em> tanpa membalik bentuk, sedangkan refleksi <em>membalikkan</em> arah hadap kurva seperti bercermin.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: SIMULASI ANIMASI BERGERAK ==================== -->
+    <section id="tab-panel-1" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Control Panel (5 cols) -->
+        <div class="lg:col-span-5 card-adventure rounded-3xl p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Laboratorium Gerak</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Kendali Transformasi Fungsi</h2>
+            <p class="text-xs text-slate-500 mt-1">Atur jenis fungsi, vektor geser, atau mode refleksi lalu jalankan animasinya!</p>
+          </div>
+
+          <!-- Step 1: Base Function Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wide text-slate-600">1. Pilih Fungsi Asal f(x)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setBaseFunc('quad')" id="func-btn-quad" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition cursor-pointer">
+                f(x) = x²
+              </button>
+              <button onclick="setBaseFunc('abs')" id="func-btn-abs" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                f(x) = |x|
+              </button>
+              <button onclick="setBaseFunc('linear')" id="func-btn-linear" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                f(x) = x
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Transformation Mode Toggle -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wide text-slate-600">2. Mode Transformasi</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setTransformMode('translate')" id="mode-btn-translate" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow transition cursor-pointer">
+                Translasi T(a,b)
+              </button>
+              <button onclick="setTransformMode('reflectX')" id="mode-btn-reflectX" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                Refleksi Sb-X
+              </button>
+              <button onclick="setTransformMode('reflectY')" id="mode-btn-reflectY" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                Refleksi Sb-Y
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Translation Sliders (Active in Translasi Mode) -->
+          <div id="translation-controls" class="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <!-- Horizontal Shift a -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-a" class="text-xs font-bold text-slate-700">
+                  Geser Horizontal (<span class="font-mono-math text-blue-600">a</span>)
+                </label>
+                <span id="val-a-badge" class="font-mono-math text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800">
+                  a = 3 (Kanan 3)
+                </span>
+              </div>
+              <input type="range" id="slider-a" min="-5" max="5" step="1" value="3" class="w-full" oninput="onSliderChange()" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-math mt-1">
+                <span>-5 (Kiri)</span>
+                <span>0</span>
+                <span>+5 (Kanan)</span>
+              </div>
+            </div>
+
+            <!-- Vertical Shift b -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-b" class="text-xs font-bold text-slate-700">
+                  Geser Vertikal (<span class="font-mono-math text-emerald-600">b</span>)
+                </label>
+                <span id="val-b-badge" class="font-mono-math text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">
+                  b = 2 (Atas 2)
+                </span>
+              </div>
+              <input type="range" id="slider-b" min="-5" max="5" step="1" value="2" class="w-full slider-b" oninput="onSliderChange()" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-math mt-1">
+                <span>-5 (Bawah)</span>
+                <span>0</span>
+                <span>+5 (Atas)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reflection Info Banner (Shown when Reflection Mode is active) -->
+          <div id="reflection-info-box" class="hidden bg-purple-50 p-4 rounded-2xl border border-purple-200 text-xs text-purple-900 space-y-1.5">
+            <div class="font-extrabold text-sm flex items-center gap-1.5">
+              <span>🪞 Mode Perbandingan Refleksi Aktif</span>
+            </div>
+            <p id="reflection-desc" class="leading-relaxed">
+              Pencerminan terhadap Sumbu-X mengubah setiap titik (x, y) menjadi (x, -y), sehingga grafik terbalik secara vertikal.
+            </p>
+          </div>
+
+          <!-- Live Equation Display -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 shadow-inner">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>PERSAMAAN BAYANGAN REAL-TIME</span>
+              <span id="vector-badge" class="font-mono-math text-amber-400 font-bold">T = (3, 2)</span>
+            </div>
+            <div class="font-mono-math text-sm sm:text-base font-bold text-emerald-400 break-words" id="live-formula-general">
+              y = f(x - 3) + 2
+            </div>
+            <div class="font-mono-math text-base sm:text-lg font-extrabold text-white border-t border-slate-700 pt-2" id="live-formula-specific">
+              y' = (x - 3)² + 2
+            </div>
+          </div>
+
